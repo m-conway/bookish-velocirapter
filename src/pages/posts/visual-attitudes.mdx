@@ -1,0 +1,44 @@
+---
+layout: ../../layouts/ArticleLayout.astro
+title: 'Visual Attitudes'
+pubDate: 2026-12-15
+description: 'Compare the horizon in a PC-21 cockpit with pitch, bank and heading on an attitude sphere.'
+author: 'Michael Conway'
+---
+
+import AttitudeSimulator from '../../components/AttitudeSimulator.astro';
+
+Look straight ahead and compare the horizon with the top of the instrument coaming. Select **Medium bank**. Which wing goes down? Which end of the horizon goes up?
+
+<figure>
+  <AttitudeSimulator />
+  <figcaption><strong>Figure 1. Visual attitude.</strong> Both views show the same aircraft at the same instant. Drag the external view to change your vantage point. Watch what stays fixed in the windscreen.</figcaption>
+</figure>
+
+Switch on the **Head-up display** (HUD). The little aircraft symbol in the centre of the glass marks the direction of the nose. The heading tape runs across the top, the pitch ladder follows the horizon and the bank scale sits at the bottom.
+
+The aircraft stays at a fixed point above the grid. Its *attitude* tells you how it is orientated. Its *flight path* would tell you where it is going. A nose-up attitude alone does not establish a climb, and banking the aircraft here will not turn it.
+
+## Pitch
+
+Select **Reset all**, then **Side** and **Climb attitude**. Follow the blue arc from the horizontal to the nose. The pitch angle $\theta$ is now 15°. The horizon has moved down the windscreen. Where would you look for it if the coaming hid it straight ahead?
+
+Select **Descent attitude**. The nose is now 10° below the horizontal. Switch the HUD on again. Each step on the ladder represents 5° of elevation. Solid marks above the horizon and dashed marks below it help you tell the two apart.
+
+## Roll
+
+Select **Reset all**, **Rear**, then **Medium bank**. The red arc measures bank $\phi$ about the nose from the wings-level direction to the aircraft’s right axis. As you roll to the right, the right wing drops and the horizon rises towards the right in the pilot’s view.
+
+Increase roll to 90°, then 180°. The horizon is horizontal again. How do you know you’re inverted? Look for the grid above the horizon and compare the aircraft’s **Up** arrow with the Earth’s vertical.
+
+## Two frames of reference
+
+The sphere’s equator represents the horizontal plane through the aircraft. The dashed reference lines point north, east and vertically upwards. The solid arrows point forwards, to the right and upwards in the aircraft. At zero pitch and bank facing north, the directions coincide and share labels.
+
+Select **Reset all**, then **Overhead**. Increase heading $\psi$ from 000° to 090°. The nose turns clockwise from north to east. The grid moves across the windscreen, but the horizon stays level. Continue to 270° and follow the amber arc the long way round from north.
+
+Now add 15° of pitch and 30° of right bank. Drag the sphere to see the dashed projection of the nose onto the horizontal plane. Heading ends at this horizontal direction and pitch starts there. The wings-level reference for bank turns with the heading. An arc looks narrower when you see it obliquely and disappears edge-on. The camera presets refer to the original north-facing aircraft.
+
+Select **Vertical**. The nose has no horizontal projection, so there is no unique heading or wings-level reference. The heading and roll controls now act about the same line. Try each in turn. The controls retain your selections, but the figure omits the ambiguous arcs and the HUD shows only the pole and the aircraft symbol.
+
+The PC-21 illustration uses [Pilatus’s published dimensions](https://www.pilatus-aircraft.com/assets/files/Brochures/PC-21/Pilatus-Aircraft-Ltd-PC-21-Factsheet.pdf#page=2). The cockpit proportions, eye position and airframe contours are estimates. The HUD is simplified for this demonstration.

@@ -1,0 +1,237 @@
+---
+import { channels, instruments, limit, type State } from '../scripts/attitude/mathematics';
+
+interface Props extends Partial<State> {
+  showControls?: boolean;
+  showExternal?: boolean;
+  showHUD?: boolean;
+  showSphere?: boolean;
+  showAxes?: boolean;
+}
+
+const { showControls = true, showExternal = true, showHUD = false,
+  showSphere = true, showAxes = true } = Astro.props;
+const state = {} as State;
+for (const key of channels) {
+  state[key] = limit(key, Astro.props[key] ?? instruments[key].initial);
+}
+const options = { hud: showHUD, sphere: showSphere, axes: showAxes };
+const labels = { hud: 'Head-up display', sphere: 'Attitude sphere', axes: 'Reference frames' };
+const presets = {
+  Level: '0,0', 'Climb attitude': '15,0', 'Descent attitude': '-10,0',
+  'Medium bank': '0,30', 'Steep bank': '0,60', Inverted: '0,180',
+  Vertical: '90,0', Random: 'random',
+};
+---
+
+<attitude-simulator data-state={JSON.stringify(state)} data-options={JSON.stringify(options)}>
+  <div role="status" data-fallback hidden>These views require WebGL 2. Try a browser with hardware acceleration enabled.</div>
+  <noscript>Enable JavaScript to explore the interactive attitude views.</noscript>
+  <div data-sim>
+    <div data-stage class:list={['stage', { single: !showExternal }]} tabindex="0"
+      role="group" aria-label="Aircraft attitude. W and S pitch, A and D roll, Q and E heading, Space resets. Arrow keys orbit, plus and minus zoom.">
+      <canvas data-world aria-hidden="true"></canvas>
+      <section>
+        <div class="heading">
+          <span class="caption">Pilot’s view</span>
+          {showControls && <label><input type="checkbox" data-option="hud" checked={showHUD} />{labels.hud}</label>}
+        </div>
+        <div class="pilot">
+          <canvas data-panel aria-hidden="true"></canvas>
+          <canvas data-overlay aria-hidden="true"></canvas>
+        </div>
+      </section>
+      {showExternal && <section>
+        <div class="heading">
+          <span class="caption">External view</span>
+          {showControls && <div class="toggles">
+            <label><input type="checkbox" data-option="sphere" checked={showSphere} />{labels.sphere}</label>
+            <label><input type="checkbox" data-option="axes" checked={showAxes} />{labels.axes}</label>
+          </div>}
+        </div>
+        <div data-external role="img" aria-label="External view. Drag to orbit, scroll or pinch to zoom.">
+          <canvas data-sphere aria-hidden="true"></canvas>
+          <canvas data-labels aria-hidden="true"></canvas>
+        </div>
+      </section>}
+    </div>
+    {showControls && <div class="panel">
+      {showExternal && <div class="cameras">
+        <span>Drag to orbit · Scroll or pinch to zoom</span>
+        <div class="buttons" role="group" aria-label="External camera">
+          {['Rear','Side','Front','Overhead','Isometric'].map(view =>
+            <button type="button" data-view={view}>{view}</button>)}
+        </div>
+      </div>}
+      <div class="presets buttons">
+        {Object.entries(presets).map(([name, value]) =>
+          <button type="button" data-preset={value}>{name}</button>)}
+        <button type="button" data-reset>Reset all</button>
+      </div>
+      <div class="instruments">
+        {channels.map(key => {
+          const { label, min, max, step } = instruments[key];
+          return <div class="row">
+            <label>{label}
+              <input type="range" data-slider={key} min={min} max={max} step={step} value={state[key]} />
+            </label>
+            <label class="value">
+              <input type="number" data-input={key} aria-label={label + ' in degrees'}
+                min={min} max={key === 'heading' ? 360 : max} step={step} value={state[key]} />°
+            </label>
+            <button type="button" data-reset-key={key} aria-label={'Reset ' + label}>Reset</button>
+          </div>;
+        })}
+      </div>
+      <div class="keys">Focus the view to use <b>W / S</b> pitch · <b>A / D</b> roll · <b>Q / E</b> heading · <b>Space</b> reset {showExternal && <>· <b>Arrows</b> orbit · <b>+ / −</b> zoom</>}</div>
+    </div>}
+    <div data-vertical hidden role="status">Nose vertical. Heading and bank have no unique reference. The controls now turn about the same line.</div>
+  </div>
+</attitude-simulator>
+
+<script>
+  class AttitudeSimulator extends HTMLElement {
+    private cleanup?: () => void;
+    connectedCallback() {
+      const pending = new IntersectionObserver(async ([entry]) => {
+        if (!entry.isIntersecting) return;
+        pending.disconnect();
+        const canvas = this.querySelector<HTMLCanvasElement>('[data-world]')!;
+        const sim = this.querySelector<HTMLElement>('[data-sim]')!;
+        const fallback = this.querySelector<HTMLElement>('[data-fallback]')!;
+        try {
+          const context = canvas.getContext('webgl2', { antialias:true, alpha:true });
+          if (!context) throw new Error('WebGL 2 unavailable');
+          const { mount } = await import('../scripts/attitude/simulator');
+          if (this.cleanup !== cancel) return;
+          sim.hidden = false;
+          fallback.hidden = true;
+          this.cleanup = mount(this, canvas, context);
+        } catch (error) {
+          console.warn('Attitude figure unavailable', error);
+          sim.hidden = true;
+          fallback.hidden = false;
+        }
+      }, { rootMargin: '300px' });
+      const cancel = () => pending.disconnect();
+      this.cleanup = cancel;
+      pending.observe(this);
+    }
+    disconnectedCallback() {
+      this.cleanup?.();
+      this.cleanup = undefined;
+    }
+  }
+  if (!customElements.get('attitude-simulator')) customElements.define('attitude-simulator', AttitudeSimulator);
+</script>
+
+<style>
+  attitude-simulator {
+    --pitch: #10669c;
+    --heading: #955600;
+    --up: #007464;
+    display: block;
+    width: min(67rem, 94vw);
+    margin: var(--rhythm) 0 var(--half-rhythm) 50%;
+    transform: translateX(-50%);
+    color: var(--ink);
+    background: var(--paper);
+    border-block: var(--rule) solid var(--ink);
+    font: .9375rem/1.4 var(--font-heading);
+    font-variant-numeric: lining-nums tabular-nums;
+    container-type: inline-size;
+  }
+  @media (prefers-color-scheme: dark) {
+    attitude-simulator { --pitch:#81ccff; --heading:#efb966; --up:#6ad8bd; }
+  }
+  .stage { display:grid; grid-template-columns: 56fr 44fr; position:relative; }
+  .stage.single { grid-template-columns:1fr; }
+  section { min-width:0; }
+  section + section { border-left:var(--rule) solid var(--line); }
+  .pilot, [data-external] { position:relative; height:clamp(21rem, 39cqw, 26rem); }
+  [data-external] { cursor: grab; }
+  [data-external]:active { cursor: grabbing; }
+  canvas { position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; }
+  [data-world] { z-index:1; }
+  [data-panel], [data-labels], [data-overlay] { z-index:2; }
+  .heading, .buttons, .cameras, .toggles, .row, label { display:flex; align-items:center; gap:.5rem; }
+  .heading, .cameras { justify-content:space-between; }
+  .heading { padding:0 .75rem; min-height:2.75rem; font-size:.875rem; }
+  .caption, .row > label:first-child, [data-view] {
+    font-size:.75rem;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:.09em;
+  }
+  .caption { white-space:nowrap; }
+  .toggles { gap:1rem; }
+  .heading label { cursor:pointer; min-height:2.5rem; gap:.4rem; }
+  .panel { border-top:var(--rule) dashed var(--muted); }
+  [data-fallback], [data-vertical] { padding:.7rem; }
+  [data-vertical] { color:var(--accent); }
+  @media (scripting: none) { [data-sim] { display:none; } }
+  .buttons, .cameras { flex-wrap:wrap; }
+  .cameras, .presets, .instruments { padding-block:.5rem; border-bottom:var(--rule) solid var(--line); }
+  .cameras, .keys { font-size:.875rem; color:var(--muted); }
+  .keys { padding:.65rem 0; }
+  b { font-weight:500; color:var(--ink); }
+  button, input { font:inherit; color:inherit; accent-color:var(--accent); margin:0; }
+  button { cursor:pointer; border:0; background:transparent; padding:.35rem .5rem; color:var(--ink); min-height:2.1rem; }
+  .presets button { font-size:.91rem; }
+  button:hover, [data-reset], button[aria-pressed=true] { color:var(--accent); }
+  button:hover, button[aria-pressed=true] { text-decoration:underline; text-underline-offset:.3em; }
+  [data-reset] { margin-left:auto; font-weight:500; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  .instruments { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.35rem 2rem; }
+  .row { position:relative; }
+  .row > label:first-child { flex:1; display:grid; grid-template-columns:1fr; gap:0; min-width:0; padding-top:.65rem; }
+  .value, [data-reset-key] { position:absolute; top:0; }
+  [data-reset-key] { right:0; color:var(--muted); font-size:.86rem; }
+  .value { right:3.6rem; border-bottom:1px solid var(--line); gap:0; padding:.23rem .25rem; }
+  input[type=number] { text-align:right; border:none; width:4rem; padding:0; background:transparent; font-family:var(--font-utility); font-size:1rem; appearance:textfield; }
+  input::-webkit-inner-spin-button { appearance:none; }
+  input[type=range] { appearance:none; width:100%; min-width:0; height:2.1rem; cursor:pointer; background:linear-gradient(var(--muted),var(--muted)) center / 100% 1px no-repeat; }
+  input[type=range]::-webkit-slider-thumb { appearance:none; background:var(--paper); border:1.5px solid var(--ink); border-radius:50%; width:16px; height:16px; }
+  input[type=range]::-moz-range-thumb { background:var(--paper); border:1.5px solid var(--ink); border-radius:50%; width:14px; height:14px; }
+  @container (max-width:58rem) {
+    .heading { flex-wrap:wrap; gap:0; align-content:center; min-height:4rem; }
+    .caption { flex-basis:100%; }
+    .toggles { gap:.65rem; }
+    .buttons { gap:.15rem; }
+    .instruments { gap:1rem; }
+    button { padding-inline:.34rem; }
+  }
+  @container (max-width:45rem) {
+    .stage, .instruments { grid-template-columns:1fr; }
+    .panel { display:flex; flex-direction:column; }
+    .instruments { order:-1; gap:0; }
+    .value, [data-reset-key] { position:static; }
+    .value { margin-right:0; }
+    input[type=number] { width:3.2rem; }
+    .row > label:first-child { grid-template-columns:4.5rem 1fr; padding-top:0; }
+    .pilot { height:clamp(19rem, 71cqw, 23rem); }
+    [data-external] { height:clamp(19rem, 85cqw, 23rem); }
+    section + section { border-left:0; border-top:var(--rule) solid var(--line); }
+    .heading { min-height:2.6rem; }
+    .caption { flex-basis:auto; }
+    .panel { padding-inline:.4rem; }
+    .buttons { gap:0; justify-content:space-between; }
+    .cameras { gap:0; }
+    .cameras .buttons { width:100%; }
+    [data-view] { padding-inline:.1rem; letter-spacing:.04em; font-size:.72rem; }
+    [data-reset] { margin-left:0; }
+    .presets { justify-content:start; column-gap:.35rem; }
+    .buttons button { min-height:2.5rem; }
+
+    input[type=range] { height:2.6rem; }
+    .presets button { padding-inline:.3rem; }
+  }
+  @container (max-width:26rem) {
+    .cameras .buttons { justify-content:space-around; }
+    .cameras .buttons button { font-size:.75rem; padding-inline:.19rem; }
+    .presets { display:grid; grid-template-columns:repeat(3,1fr); gap:0; }
+    .presets button { font-size:.84rem; padding:.15rem; }
+    section + section .caption { flex-basis:100%; padding-top:.45rem; }
+    .toggles { width:100%; justify-content:space-between; }
+  }
+</style>

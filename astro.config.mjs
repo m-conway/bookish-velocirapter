@@ -8,6 +8,21 @@ import rehypeKatex from 'rehype-katex';
 
 export default defineConfig({
   integrations: [mdx()],
+  // Keep the engine cacheable across edits to the interactive figure.
+  vite: {
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              { name: 'three-core', test: /\/three\/build\/three\.core\.js$/ },
+              { name: 'three-webgl', test: /\/three\/build\/three\.module\.js$/ },
+            ],
+          },
+        },
+      },
+    },
+  },
   markdown: {
     processor: unified({
       remarkPlugins: [remarkMath, remarkEquations],
