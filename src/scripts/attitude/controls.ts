@@ -1,5 +1,13 @@
 import { MathUtils } from 'three';
-import { channels, instruments, limit, wrapRoll, type Channel, type State } from './mathematics';
+import {
+  channels,
+  instruments,
+  limit,
+  wrapHeading,
+  wrapRoll,
+  type Channel,
+  type State,
+} from './mathematics';
 
 export type Options = Record<'hud' | 'sphere' | 'axes', boolean>;
 
@@ -27,8 +35,17 @@ export function controls(
       if (input && input.value !== value && document.activeElement !== input) input.value = value;
     }
   }
-  function set(key: Channel, value: number) {
+  function interrupt() {
+    if (!transition) return;
+    // Snap all axes to the displayed increments when an animation is
+    // interrupted, including the axis the user is not about to edit.
     transition = undefined;
+    for (const key of channels) state[key] = limit(key, state[key]);
+    sync();
+    request();
+  }
+  function set(key: Channel, value: number) {
+    interrupt();
     state[key] = limit(key, value);
     sync();
     request();
@@ -55,16 +72,20 @@ export function controls(
 
   for (const { key, slider, input } of rows) {
     slider?.addEventListener('input', () => set(key, slider.valueAsNumber), { signal });
-    slider?.addEventListener('keydown', (event) => {
-      if (key === 'pitch') return;
-      const {min, max} = instruments[key];
-      const up = event.key === 'ArrowRight' || event.key === 'ArrowUp';
-      const down = event.key === 'ArrowLeft' || event.key === 'ArrowDown';
-      if ((up && state[key] === max) || (down && state[key] === min)) {
-        event.preventDefault();
-        set(key, state[key] + (up ? 1 : -1));
-      }
-    }, { signal });
+    slider?.addEventListener(
+      'keydown',
+      (event) => {
+        if (key === 'pitch') return;
+        const { min, max } = instruments[key];
+        const up = event.key === 'ArrowRight' || event.key === 'ArrowUp';
+        const down = event.key === 'ArrowLeft' || event.key === 'ArrowDown';
+        if ((up && state[key] === max) || (down && state[key] === min)) {
+          event.preventDefault();
+          set(key, state[key] + (up ? 1 : -1));
+        }
+      },
+      { signal },
+    );
     if (!input) continue;
     let before = state[key];
     function commit() {
@@ -73,27 +94,39 @@ export function controls(
       input.value = String(limit(key, state[key]));
       before = state[key];
     }
-    input.addEventListener('focus', () => {
-      transition = undefined;
-      before = limit(key, state[key]);
-      input.select();
-    }, { signal });
-    input.addEventListener('input', () => {
-      if (Number.isFinite(input.valueAsNumber)) set(key, input.valueAsNumber);
-    }, { signal });
+    input.addEventListener(
+      'focus',
+      () => {
+        interrupt();
+        before = limit(key, state[key]);
+        input.select();
+      },
+      { signal },
+    );
+    input.addEventListener(
+      'input',
+      () => {
+        if (Number.isFinite(input.valueAsNumber)) set(key, input.valueAsNumber);
+      },
+      { signal },
+    );
     input.addEventListener('blur', commit, { signal });
     input.addEventListener('change', commit, { signal });
-    input.addEventListener('keydown', event => {
-      if (event.key === 'Escape') {
-        input.value = String(before);
-        set(key, before);
-      }
-      if (event.key === 'Enter') {
-        event.preventDefault();
-        commit();
-        input.select();
-      }
-    }, { signal });
+    input.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.key === 'Escape') {
+          input.value = String(before);
+          set(key, before);
+        }
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          commit();
+          input.select();
+        }
+      },
+      { signal },
+    );
   }
   root.addEventListener(
     'change',
@@ -131,15 +164,23 @@ export function controls(
   );
 
   const stage = root.querySelector<HTMLElement>('[data-stage]')!;
-  stage.addEventListener('pointerdown', e => {
-    if (!(e.target as HTMLElement).closest('button, label, input')) stage.focus({ preventScroll: true });
-  }, { signal });
+  stage.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (!(e.target as HTMLElement).closest('button, label, input'))
+        stage.focus({ preventScroll: true });
+    },
+    { signal },
+  );
   stage.addEventListener(
     'keydown',
     (event) => {
       if (event.target !== stage || event.ctrlKey || event.altKey || event.metaKey) return;
       const key = event.key.toLowerCase();
-      if (['arrowleft','arrowright','arrowup','arrowdown','+','=','-'].includes(key) && root.querySelector('[data-external]')) {
+      if (
+        ['arrowleft', 'arrowright', 'arrowup', 'arrowdown', '+', '=', '-'].includes(key) &&
+        root.querySelector('[data-external]')
+      ) {
         event.preventDefault();
         camera(key);
         return;
@@ -148,7 +189,7 @@ export function controls(
       event.preventDefault();
       if (event.repeat) return;
       if (key === ' ') return reset();
-      transition = undefined;
+      interrupt();
       keys.add(key);
       // Respond to short taps even when keyup precedes the next frame.
       const channel = 'ws'.includes(key) ? 'pitch' : 'ad'.includes(key) ? 'roll' : 'heading';
@@ -162,7 +203,7 @@ export function controls(
     (event) => {
       const key = event.key.toLowerCase();
       if (keys.has(key) && keys.size === 1) release();
-      else keys.delete(key);
+      else if (keys.delete(key)) request();
     },
     { signal },
   );
@@ -173,7 +214,7 @@ export function controls(
     const value = state[channel] + delta;
     if (channel === 'pitch') state.pitch = MathUtils.clamp(value, -90, 90);
     if (channel === 'roll') state.roll = wrapRoll(value);
-    if (channel === 'heading') state.heading = MathUtils.euclideanModulo(value, 360);
+    if (channel === 'heading') state.heading = wrapHeading(value);
   }
   function direction(positive: string, negative: string) {
     return Number(keys.has(positive)) - Number(keys.has(negative));
@@ -199,7 +240,15 @@ export function controls(
       if (direction('e', 'q')) move('heading', direction('e', 'q') * dt * 35);
     }
     if (changed) sync();
-    return Boolean(transition || keys.size);
+    // Stop scheduling frames against a pitch limit or with opposing
+    // keys held. A new key press or release restarts the loop.
+    const pitchRate = direction('w', 's');
+    return Boolean(
+      transition ||
+      direction('d', 'a') ||
+      direction('e', 'q') ||
+      (pitchRate && pitchRate * state.pitch < 90),
+    );
   }
   // A reattached element may still contain edited form values.
   reset();
