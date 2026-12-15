@@ -1,0 +1,52 @@
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  font-weight: 500;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: 2.25rem;
+  letter-spacing: 0.025em;
+}
+
+h2 {
+  font-size: 1.125rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-bottom: var(--rule) solid var(--ink);
+  padding-bottom: var(--half-rhythm);
+  margin-block: calc(2 * var(--rhythm)) var(--half-rhythm);
+}
+
+h3 {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--muted);
+  text-underline-offset: 0.15em;
+}
+
+a:hover {
+  color: var(--accent);
+}
+
+a.equation-ref,
+.article a[href^="#eq:"] {
+  text-decoration: none;
+}
+
+code, pre, kbd, samp {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+
+figcaption {
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  line-height: 1.4;
+  margin-top: var(--half-rhythm);
+}

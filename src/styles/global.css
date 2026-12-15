@@ -1,21 +1,33 @@
-html {
-  background-color: #f1f5f9;
-  font-family: sans-serif;
-}
+@import "./fonts.css";
+@import "./variables.css";
+@import "./typography.css";
 
-body {
-  margin: 0 auto;
-  width: 100%;
-  max-width: 80ch;
-  padding: 1rem;
-  line-height: 1.5;
-}
-
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
-h1 {
-  margin: 1rem 0;
-  font-size: 2.5rem;
+body {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding-inline: clamp(1rem, 4vw, 2rem);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  line-height: var(--rhythm);
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures;
+  font-variant-numeric: oldstyle-nums proportional-nums;
+}
+
+main {
+  padding-block: 2rem;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
 }

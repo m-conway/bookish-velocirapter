@@ -1,9 +1,28 @@
----
-import Social from "./Social.astro";
----
-
 <footer>
-    <Social platform="twitter" username="astrodotbuild" />
-    <Social platform="github" username="withastro" />
-    <Social platform="youtube" username="astrodotbuild" />
+  <a href="https://www.twitter.com/astrodotbuild">Twitter</a>
+  <a href="https://www.github.com/withastro">GitHub</a>
+  <a href="https://www.youtube.com/astrodotbuild">YouTube</a>
 </footer>
+
+<style>
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--rhythm);
+    border-top: var(--rule) solid var(--line);
+    padding-block: var(--half-rhythm) var(--rhythm);
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    color: var(--muted);
+  }
+
+  a {
+    padding-block: 0.5rem;
+    text-decoration: none;
+  }
+
+  a:is(:hover, :focus-visible) {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+</style>

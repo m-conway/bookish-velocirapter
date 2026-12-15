@@ -1,0 +1,58 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import "../styles/article.css";
+import "katex/dist/katex.min.css";
+
+interface Props {
+    frontmatter: {
+        title: string;
+        author: string;
+        pubDate: string | Date;
+        description?: string;
+    };
+}
+
+const { title, author, pubDate, description } = Astro.props.frontmatter;
+const published = new Date(pubDate);
+const dateLabel = published.toLocaleDateString("en-AU", {
+    dateStyle: "long",
+    timeZone: "UTC",
+});
+---
+
+<BaseLayout title={title} description={description}>
+    <article class="article">
+        <header>
+            <h1>{title}</h1>
+            <div class="byline">
+                <span>{author}</span>
+                <time datetime={published.toISOString().slice(0, 10)}>
+                    {dateLabel}
+                </time>
+            </div>
+        </header>
+        <slot />
+    </article>
+</BaseLayout>
+
+<style>
+    header {
+        margin-bottom: calc(2 * var(--rhythm));
+        overflow-wrap: anywhere;
+    }
+
+    h1 {
+        margin: 0 0 var(--half-rhythm);
+    }
+
+    .byline {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0 1rem;
+        font-family: var(--font-utility);
+        font-size: 0.875rem;
+        letter-spacing: 0.025em;
+        color: var(--muted);
+    }
+</style>

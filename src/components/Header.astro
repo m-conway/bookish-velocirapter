@@ -1,0 +1,101 @@
+---
+const links = [
+  { href: "/", label: "Home" },
+  { href: "/about/", label: "About" },
+  { href: "/blog/", label: "Blog" },
+];
+const currentPath = Astro.url.pathname.replace(/\/?$/, "/");
+---
+
+<header>
+  <nav aria-label="Main">
+    <button type="button" aria-expanded="false" aria-controls="main-menu" hidden>
+      Menu
+    </button>
+    <div id="main-menu">
+      {links.map(({ href, label }) => (
+        <a href={href} aria-current={currentPath === href ? "page" : undefined}>
+          {label}
+        </a>
+      ))}
+    </div>
+  </nav>
+</header>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[aria-controls="main-menu"]');
+  if (button) {
+    button.addEventListener("click", () => {
+      button.ariaExpanded = String(button.ariaExpanded !== "true");
+    });
+    // Keep the links visible until the toggle is interactive.
+    button.hidden = false;
+  }
+</script>
+
+<style>
+  nav {
+    border-bottom: var(--rule) solid var(--line);
+    padding-block: var(--rhythm) var(--half-rhythm);
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    color: var(--muted);
+  }
+
+  #main-menu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--rhythm);
+  }
+
+  a {
+    padding-block: 0.5rem;
+    text-decoration: none;
+  }
+
+  a[aria-current] {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  a:is(:hover, :focus-visible),
+  button:is(:hover, :focus-visible) {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  button {
+    display: none;
+    padding: 0.5rem 0;
+    border: none;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button::after {
+    content: "";
+    width: 0.4em;
+    height: 0.4em;
+    border-right: 2px solid;
+    border-bottom: 2px solid;
+    transform: translateY(-15%) rotate(45deg);
+  }
+
+  button[aria-expanded="true"]::after {
+    transform: translateY(15%) rotate(225deg);
+  }
+
+  @media (max-width: 600px) {
+    button:not([hidden]) {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    button:not([hidden])[aria-expanded="false"] + #main-menu {
+      display: none;
+    }
+  }
+</style>

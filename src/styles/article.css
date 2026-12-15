@@ -1,0 +1,174 @@
+/* Article */
+.article {
+  counter-reset: section;
+}
+
+/* Section numbering */
+.article h2 {
+  counter-increment: section;
+  counter-reset: subsection;
+}
+
+.article h3 {
+  counter-increment: subsection;
+  counter-reset: subsubsection;
+}
+
+.article h4 {
+  counter-increment: subsubsection;
+}
+
+.article h2::before {
+  content: counter(section);
+}
+
+.article h3::before {
+  content: counter(section) "." counter(subsection);
+}
+
+.article h4::before {
+  content: counter(section) "." counter(subsection) "."
+    counter(subsubsection);
+}
+
+.article :is(h2, h3, h4)::before {
+  font-family: var(--font-heading);
+  font-size: 0.75em;
+  font-weight: 500;
+  font-style: normal;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0;
+  margin-right: 1ch;
+  vertical-align: 0.08em;
+  color: var(--ink);
+}
+
+/* Paragraphs */
+.article p {
+  margin: 0;
+  text-align: justify;
+  text-align-last: left;
+  text-wrap: pretty;
+  hyphens: auto;
+  hanging-punctuation: first allow-end last;
+  orphans: 3;
+  widows: 3;
+}
+
+.article p + p {
+  text-indent: 3ch;
+}
+
+/* Lists */
+.article :is(ul, ol) {
+  margin: var(--half-rhythm) 0;
+  padding-left: 3ch;
+}
+
+.article li + li {
+  margin-top: 0.35em;
+}
+
+.article li::marker {
+  font-family: var(--font-heading);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Block quotations */
+.article blockquote {
+  margin: var(--rhythm) 3ch;
+  font-style: italic;
+}
+
+/* Figures */
+.article figure {
+  margin: var(--rhythm) 0;
+}
+
+.article figure img {
+  margin-inline: auto;
+}
+
+/* Tables */
+.article table {
+  width: 100%;
+  margin: var(--rhythm) 0;
+  border-collapse: collapse;
+  border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.4;
+}
+
+.article :is(th, td) {
+  padding: 0.5em 0.75em;
+  border-bottom: var(--rule) solid var(--line);
+  text-align: left;
+  vertical-align: baseline;
+}
+
+.article thead th {
+  border-bottom: var(--rule) solid var(--ink);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+
+.article tbody tr:last-child > * {
+  border-bottom: none;
+}
+
+/* Code */
+.article :not(pre) > code {
+  padding: 0.1em 0.25em;
+  background: var(--code-bg);
+  font-variant-numeric: lining-nums;
+}
+
+.article pre {
+  margin: var(--rhythm) 0;
+  padding: 1rem;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+
+.article pre code {
+  font-size: inherit;
+}
+
+/* Horizontal rules */
+.article hr {
+  margin: calc(2 * var(--rhythm)) 0;
+  border: 0;
+  border-top: var(--rule) solid var(--line);
+}
+
+/* Responsive layout */
+@media (max-width: 600px) {
+  .article p {
+    text-align: left;
+    hyphens: manual;
+  }
+
+  .article blockquote {
+    margin-inline: 2ch;
+  }
+
+  .article :is(th, td) {
+    padding: 0.4em 0.5em;
+  }
+}
+
+.article .katex {
+  font-size: 1.05em;
+}
+
+.article .katex-display {
+  margin: var(--rhythm) 0;
+  padding-block: 0.25rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
