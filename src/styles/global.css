@@ -8,7 +8,14 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-padding-top: 5.5rem;
+}
+
 body {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
   max-width: var(--measure);
   margin: 0 auto;
   padding-inline: clamp(1rem, 4vw, 2rem);
@@ -23,6 +30,8 @@ body {
 }
 
 main {
+  flex: 1;
+  min-width: 0;
   padding-block: 2rem;
 }
 

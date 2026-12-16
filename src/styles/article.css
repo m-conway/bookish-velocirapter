@@ -18,8 +18,15 @@
   counter-increment: subsubsection;
 }
 
-.article h2::before {
-  content: counter(section);
+.article h2:not(.article-part) {
+  border-bottom: none;
+  border-top: var(--rule) solid var(--ink);
+  padding-block: var(--half-rhythm) 0;
+  text-transform: none;
+}
+
+.article h2:not(.article-part)::before {
+  content: counter(section) ".0";
 }
 
 .article h3::before {
@@ -40,7 +47,22 @@
   letter-spacing: 0;
   margin-right: 1ch;
   vertical-align: 0.08em;
-  color: var(--ink);
+  color: var(--accent);
+}
+
+@media (min-width: 56rem) {
+  .article :is(h2:not(.article-part), h3, h4) {
+    position: relative;
+    clear: left;
+  }
+
+  .article :is(h2:not(.article-part), h3, h4)::before {
+    position: absolute;
+    right: calc(100% + 2rem);
+    margin-right: 0;
+    line-height: 1.6;
+    white-space: nowrap;
+  }
 }
 
 /* Paragraphs */
@@ -55,8 +77,13 @@
   widows: 3;
 }
 
-.article p + p {
-  text-indent: 3ch;
+.article > p + p {
+  text-indent: 1.25em;
+}
+
+.article-download {
+  margin-bottom: var(--rhythm);
+  font: 400 0.95rem/1.4 var(--font-heading);
 }
 
 /* Lists */
@@ -167,8 +194,33 @@
 }
 
 .article .katex-display {
-  margin: var(--rhythm) 0;
+  margin: var(--half-rhythm) 0;
   padding-block: 0.25rem;
   overflow-x: auto;
   overflow-y: hidden;
+}
+
+/* Article outline */
+.article .outline {
+  margin-block: var(--rhythm) calc(2 * var(--rhythm));
+  padding-inline-start: var(--rhythm);
+  border-inline-start: var(--rule) solid var(--muted);
+}
+
+.article .outline strong {
+  font-family: var(--font-heading);
+  letter-spacing: 0.04em;
+}
+
+.article .outline ul {
+  margin-block: var(--half-rhythm) 0;
+}
+
+.article caption {
+  text-align: left;
+  padding-bottom: var(--half-rhythm);
+}
+
+.article caption strong {
+  font-weight: 600;
 }

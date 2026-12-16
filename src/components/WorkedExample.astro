@@ -1,0 +1,80 @@
+---
+interface Props {
+    title: string;
+    id?: string;
+    open?: boolean;
+}
+
+const { title, id, open = true } = Astro.props;
+---
+
+<details class="worked-example" id={id} open={open}>
+    <summary class="label">Example: {title}</summary>
+    <slot />
+</details>
+
+<style>
+    .worked-example {
+        margin-block: calc(2 * var(--rhythm));
+    }
+
+    .worked-example[open] {
+        padding-bottom: var(--rhythm);
+        border-bottom: var(--rule) solid var(--accent);
+    }
+
+    .label {
+        cursor: pointer;
+        list-style: none;
+        padding-block: var(--half-rhythm);
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        color: var(--accent);
+        font: 600 1.125rem/1.4 var(--font-heading);
+        break-after: avoid;
+    }
+
+    .label::-webkit-details-marker {
+        display: none;
+    }
+
+    .label::before {
+        content: "";
+        flex-shrink: 0;
+        width: 0.55em;
+        height: 0.55em;
+        border-right: 2px solid currentColor;
+        border-bottom: 2px solid currentColor;
+        transform: rotate(-45deg);
+    }
+
+    [open] > .label::before {
+        transform: rotate(45deg);
+    }
+
+    .label::after {
+        content: "";
+        flex: 1;
+        border-top: var(--rule) solid currentColor;
+    }
+
+    .worked-example > :global(p),
+    .worked-example :global(.katex) {
+        color: color-mix(in srgb, var(--ink) 84%, var(--paper));
+        -webkit-font-smoothing: antialiased;
+    }
+
+    .worked-example > :global(p) {
+        font-family: var(--font-body);
+        font-weight: 400;
+        line-height: 1.55;
+        text-align: left;
+        hyphens: none;
+        text-indent: 0;
+    }
+
+    .worked-example > :global(p + p) {
+        margin-top: var(--half-rhythm);
+    }
+</style>

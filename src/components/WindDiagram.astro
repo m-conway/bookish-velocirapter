@@ -1,0 +1,88 @@
+---
+interface Props { kind: "triangle" | "rotation" | "quadrants" }
+const { kind } = Astro.props;
+const captions = {
+  triangle: "The wind carries us east. The red ground vector ends at the tip of the wind arrow.",
+  rotation: "Bearings increase clockwise from north. Start at 030° and turn another 10° to reach 040°.",
+  quadrants: "The same component magnitudes give four tracks. The signs of north and east select the quadrant.",
+};
+const point = (angle: number, radius: number) => {
+  const radians = angle * Math.PI / 180;
+  return { x: 200 + radius * Math.sin(radians), y: 148 - radius * Math.cos(radians) };
+};
+---
+<figure>
+  <svg viewBox="0 0 400 294" role="img" aria-label={captions[kind]}>
+    {kind === "triangle" ? (
+      <g>
+        <defs>
+          <marker id="vector-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M0 0 10 5 0 10Z" fill="currentColor"/>
+          </marker>
+        </defs>
+        <path class="guide" d="M88 54H292V244"/>
+        <path class="axis" d="M88 26V244H348"/>
+        <text x="88" y="15">N</text><text x="363" y="249">E</text>
+        <path class="line" d="M88 244 247.09 54.4" marker-end="url(#vector-tip)"/>
+        <path class="line" d="M247.09 54.4H292.09" marker-end="url(#vector-tip)"/>
+        <path class="line accent" d="M88 244 292.09 54.4"/>
+        <circle cx="292.09" cy="54.4" r="4" class="accent"/>
+        <text x="269" y="40">Wind 20 kt</text>
+        <text transform="translate(151 150) rotate(-50)">110 kt · 040°</text>
+        <text class="accent" transform="translate(222 144) rotate(-42.89)">Ground track</text>
+        <text x="49" y="151">North</text>
+        <text x="190" y="268">East</text>
+      </g>
+    ) : kind === "rotation" ? (
+      <g>
+        <circle class="axis" cx="200" cy="148" r="104"/>
+        {Array.from({ length: 12 }, (_, i) => {
+          const p = point(i * 30, 104);
+          const label = point(i * 30, 132);
+          return <g>
+            <path class="guide" d={`M200 148L${p.x} ${p.y}`}/>
+            <circle cx={p.x} cy={p.y} r="2.5"/>
+            <text x={label.x} y={label.y + 5}>{i * 30}°</text>
+          </g>;
+        })}
+        <path class="line" d="M200 148 252 57.93"/>
+        <path class="line accent" d="M200 148 266.85 68.33 M252 57.93 A104 104 0 0 1 266.85 68.33"/>
+        <path class="axis accent" d="M266.85 68.33 293 49H335"/>
+        <text class="accent" x="359" y="54">040°</text>
+      </g>
+    ) : (
+      <g>
+        <path class="axis" d="M200 24V272 M44 148H356"/>
+        <text x="200" y="16">N</text><text x="200" y="289">S</text>
+        <text x="28" y="153">W</text><text x="371" y="153">E</text>
+        {[47, 133, 227, 313].map((angle, i) => {
+          const p = point(angle, 112);
+          return <g class:list={{accent: i === 0}}>
+            <path class="line" d={`M200 148L${p.x} ${p.y}`}/>
+            <circle cx={p.x} cy={p.y} r="4"/>
+            <text x={p.x + (i < 2 ? 38 : -38)} y={p.y - 8}>{String(angle).padStart(3,'0')}°</text>
+            <text x={p.x + (i < 2 ? 38 : -38)} y={p.y + 14}>{i === 0 || i === 3 ? '+N' : '−N'} / {i < 2 ? '+E' : '−E'}</text>
+          </g>;
+        })}
+      </g>
+    )}
+  </svg>
+  <figcaption>{captions[kind]}</figcaption>
+</figure>
+
+<style>
+  svg {
+    display: block;
+    width: min(100%, 29rem);
+    margin: auto;
+    fill: currentColor;
+    text-anchor: middle;
+    font: 500 15px var(--font-heading);
+  }
+  .axis, .guide, .line { fill: none; stroke: currentColor; }
+  .axis, .guide { color: var(--muted); }
+  .guide { stroke-dasharray: 3 5; }
+  .line { stroke-width: 2.4; }
+  .accent { color: var(--accent); }
+  figcaption { text-align: center; text-wrap: balance; }
+</style>

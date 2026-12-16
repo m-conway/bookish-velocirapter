@@ -1,0 +1,445 @@
+---
+layout: ../../layouts/ArticleLayout.astro
+title: "So you have forgotten your WhizWheel for your navigation exam…"
+pubDate: 2026-09-20
+author: Michael Conway
+description: "How to calculate ground speed and track from heading, true airspeed and wind using a four-function calculator."
+---
+
+import WindDiagram from "../../components/WindDiagram.astro"
+import WorkedExample from "../../components/WorkedExample.astro"
+
+<div class="article-download">
+  <a href="/articles/no-whizwheel.pdf">Download the original article (PDF, 5 pages)</a>
+</div>
+
+Halfway into town on the train, we realise the WhizWheel is still on the desk. The navigation exam starts in twenty minutes. Can we still get 100%?
+
+Let's suppose the calculator on the desk has just four keys for arithmetic. No sine, no square root, no inverse tangent. Try this question.
+
+> We’re heading **040° true** at **110 kt TAS**. The wind is **from 270° true at 20 kt**. What are our track and ground speed?
+
+Before touching the calculator, picture the aeroplane. We're pointing north-east and the wind is blowing east. It should push us to the right and help us along. If we get a track less than 040° or a speed below 110 kt, we’ll know where to look for a sign error.
+
+## The wind triangle
+
+Imagine flying for an hour. In still air we’d travel 110 nautical miles along our heading. During that same hour the moving air carries us 20 nautical miles east. Draw those two displacements end to end and join the start to the finish.
+
+<WindDiagram kind="triangle" />
+
+Divide each displacement by that hour and we have the velocity triangle. All three directions must use the same north reference.
+
+$$
+\vec{G} = \vec{A} + \vec{W}
+$$
+
+We know that we will probably be given our vectors in terms of their magnitude and direction.
+Taking north to be the positive $y$ direction and east to be the positive $x$ direction, we can resolve a vector into its components:
+
+$$
+\vec{V} = \begin{pmatrix} V_x \\ V_y \end{pmatrix}
+= \lVert\vec{V}\rVert \begin{pmatrix} \sin(\theta) \\ \cos(\theta) \end{pmatrix}
+$$
+
+where $\theta$ is the angle measured clockwise from north.
+Let $G, A, W$ be the ground speed, true airspeed, and wind speed, and let $g, a, w$ be their respective bearings: track, heading, and the direction the wind blows towards.
+Wind is normally given as the direction it blows _from_, so add 180° and reduce modulo 360° to obtain $w.$
+
+This lets us rewrite our vector equation as:
+
+$$
+\begin{aligned}
+\begin{pmatrix} G_x \\ G_y \end{pmatrix}
+&= \begin{pmatrix} A_x \\ A_y \end{pmatrix} + \begin{pmatrix} W_x \\ W_y \end{pmatrix} \\
+G \begin{pmatrix} \sin(g) \\ \cos(g) \end{pmatrix}
+&= A \begin{pmatrix} \sin(a) \\ \cos(a) \end{pmatrix} + W \begin{pmatrix} \sin(w) \\ \cos(w) \end{pmatrix}
+\end{aligned}
+$$
+
+The wind is easy. From 270° means towards 090°, so the wind adds 20 kt east and nothing north. Our only awkward numbers are $\cos 40^\circ$ and $\sin 40^\circ$.
+
+### A 30° turn and a small correction
+
+<WindDiagram kind="rotation" />
+
+By drawing a unit circle, splitting an equilateral triangle in half, and applying Pythagoras' theorem, we can get some useful values. 30° increments should do it.
+
+: [Trigonometric values at 30° intervals](#tab:trig)
+
+| **Degrees** | **Radians** | $\sin\theta$ | $\cos\theta$ | $\tan\theta$ |
+| :---: | :---: | :---: | :---: | :---: |
+| $0^\circ$ | $0$ | $0$ | $1$ | $0$ |
+| $30^\circ$ | $\pi/6$ | $1/2$ | $\sqrt{3}/2$ | $\sqrt{3}/3$ |
+| $60^\circ$ | $\pi/3$ | $\sqrt{3}/2$ | $1/2$ | $\sqrt{3}$ |
+| $90^\circ$ | $\pi/2$ | $1$ | $0$ | Undefined |
+
+We can find the remaining multiples of 30° by symmetry.
+For the arithmetic, we can use $\sqrt{3} \approx 1.7320508$ and $\pi \approx 3.1415927;$ no square-root or $\pi$ key required.
+Our heading is only 10° past 030°. In fact, every heading is within 15° of a multiple of 30°. That gives us a much smaller problem.
+
+If you remember the angle addition identities, you can work directly with them.
+
+$$
+\begin{aligned}
+\cos(30^\circ+10^\circ)&=\cos30^\circ\cos10^\circ-\sin30^\circ\sin10^\circ,\\
+\sin(30^\circ+10^\circ)&=\sin30^\circ\cos10^\circ+\cos30^\circ\sin10^\circ.
+\end{aligned}
+$$
+
+We already have the 30° values. For the 10° correction we need just two short polynomials. [Skip to the arithmetic](#the-four-function-recipe) if you want to try them first.
+
+### Why use complex numbers?
+
+We know that for small angles we can approximate $\sin$ and $\cos$ easily enough, but 15° might be pushing it.
+We also remember that there is a thing called a Taylor series for approximating functions near a chosen point.
+Unfortunately, we cannot remember the Taylor series for all our trig functions.
+We do, however, remember the series for the exponential function $e^x:$
+
+$$
+e^x = \sum_{n=0}^{\infty} \frac{x^n}{n!}
+$$
+
+One series is enough. Put an imaginary angle into it and the even powers give us the cosine while the odd powers give us the sine. Multiplying two rotations then recovers both addition identities in one line.
+
+Let's start by rewriting our vector sum in complex form.
+To keep clockwise bearings from north, we will use the real part for the _north_ component and the imaginary part for the _east_ component: $z_V = V_y + i V_x.$
+This is a deliberate change from the usual $x + i y$ convention.
+Euler's formula, $e^{i\theta} = \cos(\theta) + i\sin(\theta),$ then gives:
+
+$$
+\begin{aligned}
+z_G &= z_A + z_W \\
+G e^{i g} &= A e^{i a} + W e^{i w}
+\end{aligned}
+$$
+
+Okay, but now what?
+We can split each angle into the nearest multiple of 30° plus a small remainder.
+From here on, angles in the exponential function and the polynomial approximations must be in _radians_: multiply degrees by $\pi/180$ first.
+For an angle $\theta$ in radians, write:
+
+$$
+\begin{aligned}
+\theta_0 &= \frac{\pi}{6} \operatorname{round}\!\left(\frac{6\theta}{\pi}\right),
+& \delta_\theta &= \theta - \theta_0 \\
+e^{i\theta} &= e^{i\theta_0} e^{i\delta_\theta}.
+\end{aligned}
+$$
+
+The $\operatorname{round}$ operator means round to the nearest integer, so $|\delta_\theta| \le \pi/12,$ or 15°.
+Notice that splitting an exponent gives a _product_, not a sum.
+To get the first factor, let's rewrite our table in terms of complex components.
+
+: [Complex rotations at 30° intervals](#tab:rotations)
+
+| **Degrees** | **Radians** | $\cos\theta + i\sin\theta$ |
+| :---: | :---: | :---: |
+| $0^\circ$ | $0$ | $1$ |
+| $30^\circ$ | $\pi/6$ | $\frac{\sqrt{3}}{2} + \frac{i}{2}$ |
+| $60^\circ$ | $\pi/3$ | $\frac{1}{2} + \frac{\sqrt{3}}{2}i$ |
+| $90^\circ$ | $\pi/2$ | $i$ |
+
+Nice, now we just need to approximate the rotation through the remaining angle, which is at most 15° in either direction.
+Let's use our Taylor series and let $x=i\delta,$ with $\delta$ in radians.
+
+$$
+\begin{aligned}
+e^{i\delta}
+&= \sum_{n=0}^{\infty} \frac{(i\delta)^n}{n!} \\
+&= 1 + i\delta + \frac{(i\delta)^2}{2} + \frac{(i\delta)^3}{6} + O((i\delta)^4) \\
+&= 1 + i\delta - \frac{\delta^2}{2} - \frac{i\delta^3}{6} + O(\delta^4)
+\end{aligned}
+$$
+
+Let's use the first four terms for now and check later if that's enough precision.
+Now we can approximate the remaining rotation and separate it into real and imaginary parts:
+
+$$
+\begin{aligned}
+e^{i\delta}
+&\approx 1 + i\delta - \frac{\delta^2}{2} - \frac{i\delta^3}{6} \\
+&= \left(1 - \frac{\delta^2}{2}\right) + i\left(\delta - \frac{\delta^3}{6}\right).
+\end{aligned}
+$$
+
+Before the exam, we can check this against reference values using a scientific calculator.
+At the largest remainder, $\delta = \pi/12,$ the imaginary part approximates the sine:
+
+$$
+\begin{aligned}
+\sin(\pi/12) &\approx 0.25881905 \\
+\delta - \frac{\delta^3}{6} &\approx 0.25880881.
+\end{aligned}
+$$
+
+The relative error here is about 0.004%.
+We should check the real part too: $\cos(\pi/12) \approx 0.96592583,$ whereas $1 - \delta^2/2 \approx 0.96573054,$ a relative error of about 0.020%.
+Over the whole remainder interval, the absolute sine and cosine errors are bounded by $|\delta|^5/120$ and $|\delta|^4/24,$ respectively.
+Combining these perpendicular errors by Pythagoras and ignoring rounding gives a vector error of less than 0.000197 times the original vector's length.
+That looks promising, although the accuracy of the final track also depends on how small the resultant ground vector is.
+
+### The four-function recipe
+
+Choose the nearest multiple of 30°, $\theta_0$. Subtract it from the bearing and multiply the signed difference in degrees by $\pi/180$ to get $\delta$ in radians. For 040° the difference is +10°. For 020° it would be −10°.
+
+For either vector, look up $c = \cos(\theta_0)$ and $s = \sin(\theta_0),$ and calculate $C = 1 - \delta^2/2$ and $S = \delta - \delta^3/6.$
+Ordinary multiplication gives:
+
+$$
+(c + i s)(C + i S) = (c C - s S) + i(s C + c S).
+$$
+
+The first bracket gives the fraction pointing north and the second gives the fraction pointing east. Multiply each by the speed $V$.
+
+$$
+\begin{aligned}
+V_\mathrm{north}&\approx V(cC-sS),\\
+V_\mathrm{east}&\approx V(sC+cS).
+\end{aligned}
+$$
+
+Do this once for the aircraft and once for the wind, remembering to use the direction the wind blows towards. Add north to north and east to east.
+
+For 040°, $\delta\approx0.174533$, so $C\approx0.984769$ and $S\approx0.173647$. The north and east components of the air velocity are about 84.26 kt and 70.70 kt respectively. Add the 20 kt of wind to the east component. We now have **84.26 kt north and 90.70 kt east**. East is just larger, so our track should be a little more than 045°.
+
+## Finding the ground speed
+
+After crunching the numbers, we get something of the form:
+
+$$
+z_G \approx n + i e,
+$$
+
+where $n$ and $e$ are our calculated north and east components. Here $e$ is a component, not the base of the exponential function.
+The ground speed is then:
+
+$$
+G \approx \sqrt{n^2 + e^2}.
+$$
+
+Unfortunately, there's no square-root function on our calculator.
+Fortunately, we remember a useful little algorithm for finding a square root by starting with a positive guess and iterating.
+Let $Q = n^2 + e^2$ and use:
+
+$$
+x_{k+1} = \frac{1}{2}\left(x_k + \frac{Q}{x_k}\right).
+$$
+
+For a nonzero vector, $x_0 = \max(|n|, |e|)$ is a convenient starting guess.
+Repeat until successive answers agree to the precision we need.
+If both components are zero, the ground speed is zero and the track is undefined; we must not divide by zero in this step or the next.
+
+For our flight, $Q\approx15\,327.25$. Try 124 kt. Its square is 15,376, only about 49 too high. One iteration gives $(124+15\,327.25/124)/2\approx123.8034$. We already have **124 kt** to the nearest knot.
+
+## Finding the track
+
+One last problem: how do we turn those components back into an angle without an inverse-tangent key?
+The ratio of east to north is the tangent of the track, but simply dividing $e$ by $n$ loses the quadrant and fails when $n = 0.$
+Let's deal with the signs at the end and first work with a ratio no bigger than one:
+
+$$
+u = \frac{\min(|n|, |e|)}{\max(|n|, |e|)}.
+$$
+
+Then $\alpha = \arctan(u)$ lies between 0° and 45°.
+We cannot calculate it directly, but we can again choose a nearby angle from our table.
+Since $\tan(15^\circ) = 2 - \sqrt{3} \approx 0.2679492,$ choose:
+
+$$
+\beta = \begin{cases}
+0 & \text{if } u \le 2 - \sqrt{3}, \\
+\pi/6 & \text{otherwise},
+\end{cases}
+\qquad
+t = \tan(\beta) = \begin{cases}
+0 & \text{if } \beta = 0, \\
+1/\sqrt{3} & \text{otherwise}.
+\end{cases}
+$$
+
+For the second case, $t \approx 0.57735027.$
+The angle left over, $\epsilon = \alpha - \beta,$ is now between −15° and 15°.
+The tangent subtraction formula gives us its tangent using only arithmetic:
+
+$$
+r = \tan(\epsilon) = \frac{u - t}{1 + u t}.
+$$
+
+We already have approximations for sine and cosine, so for a small angle in radians:
+
+$$
+\begin{aligned}
+\tan(\epsilon)
+&= \frac{\sin(\epsilon)}{\cos(\epsilon)} \\
+&\approx \frac{\epsilon - \epsilon^3/6}{1 - \epsilon^2/2} \\
+&= \epsilon + \frac{\epsilon^3}{3} + O(\epsilon^5).
+\end{aligned}
+$$
+
+To reverse this, start with $\epsilon \approx r$ and subtract the cubic correction:
+
+$$
+\epsilon \approx r - \frac{r^3}{3}.
+$$
+
+Substituting this back cancels the cubic term, leaving an error of order $r^5.$
+More precisely, the inverse-tangent series is
+
+$$
+\epsilon = r - r^3/3 + r^5/5 - \cdots.
+$$
+
+Since $|r| \le 2 - \sqrt{3},$ the alternating-series remainder bounds our cubic approximation's error by:
+
+$$
+\frac{|r|^5}{5} \le \frac{(2 - \sqrt{3})^5}{5} \approx 0.00027624 \text{ radians},
+$$
+
+or less than 0.016°.
+This is the error of the angle approximation alone, not of the entire wind calculation.
+If we want extra precision, including $r^5/5$ reduces this bound to less than 0.000812°.
+
+Convert back to degrees, remembering that $\beta$ is also in radians:
+
+$$
+\alpha_{\text{deg}} \approx \frac{180}{\pi}\left(\beta + r - \frac{r^3}{3}\right).
+$$
+
+Now undo our choice of ratio to find the first-quadrant angle from north:
+
+$$
+\phi = \begin{cases}
+\alpha_{\text{deg}} & \text{if } |e| \le |n|, \\
+90^\circ - \alpha_{\text{deg}} & \text{if } |e| > |n|.
+\end{cases}
+$$
+
+Here $\alpha_{\text{deg}}$ is interpreted as an angle in degrees.
+Finally, put the signs back to recover the clockwise track from north:
+
+$$
+g \approx \begin{cases}
+\phi & \text{if } n \ge 0 \text{ and } e \ge 0, \\
+180^\circ - \phi & \text{if } n < 0 \text{ and } e \ge 0, \\
+180^\circ + \phi & \text{if } n < 0 \text{ and } e < 0, \\
+360^\circ - \phi & \text{if } n \ge 0 \text{ and } e < 0.
+\end{cases}
+$$
+
+<WindDiagram kind="quadrants" />
+
+In our example, both components are positive. The north-east quadrant is the only one that fits. If we accidentally swap the components we’ll get about 043° instead of 047°. That’s why we checked which component was larger.
+
+Report 360° as 0° if rounding takes us all the way round.
+
+### A shortcut near 045°
+
+With almost equal north and east components, we can save some arithmetic. Imagine turning the axes 45° clockwise. The component along 045° is $(n+e)/\sqrt 2$ and the component to its right is $(e-n)/\sqrt 2$. The square roots cancel in the ratio.
+
+$$
+\tan(g-45^\circ)=\frac{e-n}{e+n}
+\approx\frac{90.7044-84.2613}{90.7044+84.2613}
+\approx0.036825.
+$$
+
+For such a small angle, the tangent is close to the angle in radians. Multiplying by 57.3 gives about 2.11° to the right. Our estimate is **047.11° true**. This shortcut works here because the vector points almost along 045°. If it points well away from that direction, use the general method instead.
+
+## Putting it all together
+
+<WorkedExample title="From heading and wind to track and ground speed">
+
+We are heading 040° true at 110 kt TAS. The wind is **from 270° true at 20 kt**. What track and ground speed should we expect?
+
+**Resolve the wind.** It blows towards 090°, so it adds 20 kt east and nothing north. We should end up tracking to the right of our heading.
+
+**Resolve the airspeed.** Split 040° into 30° and 10°. From [Table](#tab:trig), $c = \sqrt{3}/2$ and $s = 1/2$. For the remaining 10° we get
+
+$$
+\begin{aligned}
+\delta &= 10\pi/180 \approx 0.174533,\\
+C &= 1-\delta^2/2 \approx 0.984769,\\
+S &= \delta-\delta^3/6 \approx 0.173647.
+\end{aligned}
+$$
+
+**Add the components.** Keeping extra digits on the calculator, in knots we get
+
+$$
+\begin{aligned}
+n &= 110(cC-sS) \approx 84.2613,\\
+e &= 110(sC+cS)+20 \approx 90.7044.
+\end{aligned}
+$$
+
+**Find the ground speed.** We have $Q=n^2+e^2\approx15\,327.25$. Starting with the larger component, the square-root estimates in knots are
+
+$$
+90.7044 \to 129.8423 \to 123.9437 \to 123.8033.
+$$
+
+**Find the track.** East is larger, so the smaller angle is measured from east. We use $u=n/e\approx0.928966$ and choose $\beta=30^\circ$ because $u>0.2679492$.
+
+$$
+\begin{aligned}
+r &\approx \frac{0.928966-0.57735027}{1+0.928966(0.57735027)}
+\approx 0.228866,\\
+\alpha &\approx 30^\circ + \frac{180^\circ}{\pi}(r-r^3/3)
+\approx 42.884^\circ,\\
+g &\approx 90^\circ-\alpha \approx 47.116^\circ.
+\end{aligned}
+$$
+
+Our answer is **047° true at 124 kt**. A scientific calculator gives 47.108° and 123.807 kt using the original inputs. Both methods give the same answer to the nearest degree and knot.
+
+</WorkedExample>
+
+## Finding the heading for a required track
+
+What if the question gives us the track instead? Turn our axes so that one points along the required track $g$ and the other points to its right. The wind components are
+
+$$
+W_\parallel = W\cos(w-g),\qquad W_\perp = W\sin(w-g).
+$$
+
+Remember that $w$ is the direction the wind blows _towards_. We can calculate the sine and cosine using the same 30° steps as before.
+
+To stay on track, the aircraft must cancel the sideways wind component exactly. That leaves a right-angled triangle with hypotenuse $A$ and one side of length $|W_\perp|$. Taking the forward solution gives
+
+$$
+A_\parallel = \sqrt{A^2-W_\perp^2},\qquad
+G = A_\parallel + W_\parallel.
+$$
+
+If $|W_\perp|>A$, we cannot cancel the drift. If $G\le 0$ even with the forward solution, we cannot make progress along the required track.
+
+To find the heading correction, use the track method again with $A_\parallel$ in place of north and $-W_\perp$ in place of east. Add the resulting angle to the required track and reduce modulo 360°.
+
+<WorkedExample title="Which way do we point the nose?">
+
+Keep the same 110 kt TAS and wind from 270° true at 20 kt. This time we want to track 060° true. The wind blows 30° to the right of our track.
+
+$$
+\begin{aligned}
+W_\perp &= 20\sin 30^\circ = 10\,\mathrm{kt},\\
+W_\parallel &= 20\cos 30^\circ \approx 17.32\,\mathrm{kt},\\
+A_\parallel &= \sqrt{110^2-10^2}\approx109.54\,\mathrm{kt}.
+\end{aligned}
+$$
+
+The wind pushes us right, so we must steer left. The ratio $u=10/109.54\approx0.09129$ is small enough to choose $\beta=0$, giving $r=u$. Our correction is approximately $(180^\circ/\pi)(u-u^3/3)=5.22^\circ$ to the left.
+
+We should **head 055° true** to track 060° true. The tailwind gives us a **ground speed of 127 kt**.
+
+</WorkedExample>
+
+Keep several guard digits and round only at the end. If the air and wind vectors nearly cancel, even a small component error can change the track considerably. If the crosswind is close to the true airspeed, rounding can also change whether a required track looks achievable.
+
+## Can we still get 100%?
+
+On the first question, we’d write **047° true and 124 kt**. The general method gave us 47.116°, the shortcut gave us 47.110°, and a scientific calculator gives 47.108°. All three earn the same mark to the nearest degree.
+
+The little sketch was worth doing first. It told us which way the wind would push us, gave us a check on our answer and helped us spot a way to save time. Under exam conditions I’d draw that triangle before trying to remember a single formula.
+
+Could we do this for every question before time runs out? I’d rather not find out.
+
+Next time, let’s pack the WhizWheel.

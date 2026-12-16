@@ -1,0 +1,48 @@
+---
+interface Props {
+    title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<aside class="sidenote" aria-label={title}>
+    <header>{title}</header>
+    <slot />
+</aside>
+
+<style>
+    .sidenote {
+        font-family: var(--font-heading);
+        font-size: 0.875rem;
+        line-height: 1.45;
+        color: var(--muted);
+        margin-block: var(--rhythm);
+        padding-left: 1rem;
+        border-left: 1px solid var(--line);
+    }
+
+    .sidenote header {
+        font-size: 0.9375rem;
+        font-weight: 600;
+        letter-spacing: 0.025em;
+        color: var(--ink);
+        margin-bottom: 0.25rem;
+    }
+
+    .sidenote :global(p) {
+        text-align: left;
+        text-indent: 0;
+    }
+
+    @media (min-width: 76rem) {
+        .sidenote {
+            float: left;
+            clear: left;
+            width: 15rem;
+            margin: 0 0 1rem -17rem;
+            padding: 0;
+            border: none;
+        }
+    }
+</style>

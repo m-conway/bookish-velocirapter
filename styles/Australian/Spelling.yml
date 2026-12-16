@@ -1,0 +1,6 @@
+extends: spelling
+message: "Check the Australian spelling of '%s'."
+level: warning
+dictionaries:
+  - en_AU
+append: false

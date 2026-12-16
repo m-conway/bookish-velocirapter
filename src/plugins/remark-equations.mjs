@@ -1,11 +1,15 @@
+import { sectionCounter } from './section-counter.mjs';
+
 // Run after remark-math. Each document gets its own numbering and references.
 export default function remarkEquations() {
   return (tree, file) => {
     const labels = new Map();
     const references = [];
+    const counter = sectionCounter();
 
     function visit(parent) {
       parent.children.forEach((node, index) => {
+        counter.observe(node);
         if (node.type === 'inlineMath') {
           const match = node.value.trim().match(/^\\eqref\{([^{}]+)\}$/);
           if (match) references.push({ parent, index, node, label: match[1] });
@@ -26,7 +30,7 @@ export default function remarkEquations() {
         if (labels.has(label)) file.fail(`Duplicate equation label: ${label}`, node);
         if (/\\tag\b/.test(node.value)) file.fail('Use either \\label or \\tag', node);
 
-        const number = labels.size + 1;
+        const number = counter.next();
         labels.set(label, number);
         const value = node.value.replace(match[0], '').trim() + '\n\\tag{' + number + '}';
 

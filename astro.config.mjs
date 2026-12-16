@@ -1,4 +1,5 @@
 // @ts-check
+import rehypeTables from './src/plugins/rehype-tables.mjs';
 import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
 import mdx from '@astrojs/mdx';
@@ -26,7 +27,7 @@ export default defineConfig({
   markdown: {
     processor: unified({
       remarkPlugins: [remarkMath, remarkEquations],
-      rehypePlugins: [rehypeKatex],
+      rehypePlugins: [rehypeTables, rehypeKatex],
     }),
   },
 });

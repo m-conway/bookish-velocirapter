@@ -1,0 +1,191 @@
+---
+layout: ../../layouts/ArticleLayout.astro
+title: 'Navigation Exam'
+pubDate: 2026-12-16
+description: 'What to do when you have forgotten everything except your brain to your navigation exam.'
+author: 'Michael Conway'
+---
+
+import WorkedExample from "../../components/WorkedExample.astro"
+import Sidenote from "../../components/Sidenote.astro"
+
+[ref-atmosphere]: https://en.wikipedia.org/wiki/International_Standard_Atmosphere
+
+<aside class="outline">
+<strong>Things to talk about</strong>
+
+- The Atmosphere
+- CAS to TAS to GS
+- Wind triangle problems
+
+This article is aiimed at people with existing navigation knowledge but not the deaper technical understanding.
+
+</aside>
+
+Oh no, you've slept in. Completely forgetting your ATPL navigation exam that starts in 15 minutes.
+In your rush to get there on time you grab the wrong bag and all you have is sweaty gym gear but no calculator, whiz-wheel, nothing.
+You are pretty confident that your study has set you up well for the general knowledge questions but how are you going to tackle the maths?
+
+Can you still pass, or better yet, get 100%?
+
+## The Atmosphere
+
+We know that some questions will ask us to calculate true airspeed given some calibrated airspeed.
+To do that we will need to know the density at the height we are at.
+We remember that the standard atmosphere is defined based on the hydrostatic equation $\eqref{eq:hydrostatic}$ and the ideal gas law $\eqref{eq:ideal-gas}$.
+
+$$
+\frac{d P}{d h} = - \rho g
+\label{eq:hydrostatic}
+$$
+
+$$
+P = \rho R T
+\label{eq:ideal-gas}
+$$
+
+We also need some starting values to work from.
+
+### Standard sea-level conditions
+
+We can start at mean sea level ($h = 0$) and work upwards.
+[Table](#tab:isa) gives the starting values defined by the International Standard Atmosphere (ISA).
+
+<Sidenote title="Notation">
+The subscript $0$ denotes a sea-level value.
+</Sidenote>
+
+: [Standard sea-level conditions and atmospheric constants](#tab:isa)
+
+| Quantity | Symbol | Standard value |
+| --- | --- | --- |
+| Temperature | $T_0$ | 288.15 K (15 °C) |
+| Pressure | $P_0$ | 101 325 Pa (1013.25 hPa) |
+| Density | $\rho_0$ | 1.225 kg/m³ |
+| Standard gravity | $g$ | 9.80665 m/s² |
+| Specific gas constant for dry air | $R$ | 287.05287 J/(kg·K) |
+| Tropospheric lapse rate | $L$ | 6.5 K/km |
+
+<Sidenote title="Troposperic lapse rate">
+The [ICAO standard atmosphere][ref-atmosphere] assumes that temperature falls by 6.5 K per kilometre up to 11 km, so we write $T = T_0 - Lh$ with $h$ in kilometres.
+</Sidenote>
+
+We can recover the density using Equation $\eqref{eq:ideal-gas}$.
+
+<WorkedExample title="Calculating Air Density" id="calculating-air-density">
+
+Let's put this to the test and see if we can calculate the density $\rho$ at 3000 ft.
+
+Let's start by converting 3,000 ft to meters and calculating the temperature at that height using the lapse rate.
+
+$$
+\begin{aligned}
+h &= 3\,000 \times 0.3048 = 914.4\,\mathrm{m} \\
+T &= T_0 - Lh \\
+  &= 288.15 - 0.0065 \times 914.4 = 282.2064\,\mathrm{K}
+\end{aligned}
+$$
+
+Substituting the ideal gas law $\eqref{eq:ideal-gas}$ into the hydrostatic equation $\eqref{eq:hydrostatic}$ and using $dT = -L\,dh$ gives
+
+$$
+\frac{dP}{P} = -\frac{g}{RT}\,dh = \frac{g}{RL}\frac{dT}{T}.
+$$
+
+Integrating from sea level to 3,000 ft gives
+
+$$
+\ln(P/P_0) = \frac{g}{RL}\ln(T/T_0).
+$$
+
+Since $\rho = P/(RT)$, dividing the pressure ratio by the temperature ratio gives the density ratio.
+
+$$
+\frac{\rho}{\rho_0} = \left(\frac{T}{T_0}\right)^{g/(RL)-1}
+$$
+
+Substituting our values gives
+
+$$
+\begin{aligned}
+\rho &\approx 1.225 \left(\frac{282.2064}{288.15}\right)^{4.25588} \\
+     &\approx 1.121\,\mathrm{kg/m^3}.
+     \tag*{$\square$}
+\end{aligned}
+$$
+
+</WorkedExample>
+
+## Air and Ground Speed
+
+We know that we are going to come across problems that will ask us to calculate how long it will take to get somewhere and for that we are going to need to calculate our speed across the ground based on airspeed.
+Equivalent airspeed (EAS) is the speed at standard sea-level density that gives the same dynamic pressure as our true airspeed (TAS) at altitude.
+Using Equation $\eqref{eq:dynamic-pressure}$, we can equate $\tfrac12\rho_0\,\mathrm{EAS}^2$ and $\tfrac12\rho\,\mathrm{TAS}^2$ to obtain Equation $\eqref{eq:tas}$.
+
+$$
+q_\infty = \frac{1}{2} \rho V^2
+\label{eq:dynamic-pressure}
+$$
+
+$$
+\text{EAS} = \sqrt{\frac{\rho}{\rho_0}} \text{TAS}
+\label{eq:tas}
+$$
+
+<Sidenote title="Equivalent airspeed">
+At 154 KCAS and 3,000 ft, the compressibility correction is small enough for us to approximate EAS by calibrated airspeed (CAS) to the nearest knot.
+</Sidenote>
+
+<WorkedExample title="Calculating TAS" id="calculating-tas">
+
+We are flying at 154 KCAS at an indicated altitude of 3,000 ft with a QNH of 1046 hPa.
+The outside air temperature (OAT) is +10 °C. What is our true airspeed?
+
+**Pressure altitude.** The indicated altitude is 3,000 ft with 1046 hPa set. Reducing the setting to 1013 hPa lowers the indicated altitude. Using the exam approximation of 30 ft per hPa gives
+
+$$
+h_p \approx [3\,000 - (1046 - 1013)\times 30]\,\mathrm{ft}
+= 2\,010\,\mathrm{ft}.
+$$
+
+**Pressure ratio.** At this pressure altitude, the ISA temperature is
+
+$$
+T_{\mathrm{ISA}} = (288.15 - 0.0065 \times 2\,010 \times 0.3048)\,\mathrm{K}
+\approx 284.168\,\mathrm{K}.
+$$
+
+Using the ISA pressure relation gives
+
+$$
+\frac{P}{P_0}
+= \left(\frac{T_{\mathrm{ISA}}}{T_0}\right)^{g/(RL)}
+\approx \left(\frac{284.168}{288.15}\right)^{5.25588}
+\approx 0.92947.
+$$
+
+**Density ratio.** We now use the actual OAT, $T = (10 + 273.15)\,\mathrm{K} = 283.15\,\mathrm{K}$.
+Dividing the ideal gas law at altitude by its sea-level equivalent gives
+
+$$
+\frac{\rho}{\rho_0}
+= \frac{P}{P_0}\frac{T_0}{T}
+\approx 0.92947 \times \frac{288.15}{283.15}
+\approx 0.94588.
+$$
+
+**True airspeed.** Rearranging Equation $\eqref{eq:tas}$ and taking EAS as approximately 154 kt gives
+
+$$
+\begin{aligned}
+\mathrm{TAS} &= \frac{\mathrm{EAS}}{\sqrt{\rho/\rho_0}} \\
+&\approx \frac{154}{\sqrt{0.94588}}\,\mathrm{kt} \\
+&\approx 158.34\,\mathrm{kt}.
+\end{aligned}
+$$
+
+Our answer is **158 KTAS** to the nearest knot. As a check, the air is less dense than at sea level, so TAS should be higher than EAS.
+
+</WorkedExample>
+
+##
